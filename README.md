@@ -43,7 +43,7 @@ If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Lar
 
     ```bash
     git clone https://github.com/KaganCubukcu/VL-Commerce
-    cd e-commerce
+    cd VL-Commerce
     ```
 
 2.  **Copy `.env.example` to `.env`:**
@@ -52,48 +52,38 @@ If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Lar
     cp .env.example .env
     ```
 
-3.  **Install Composer dependencies and bring up Docker containers with Laravel Sail:**
-    The first command ensures Sail can execute properly if it's the first time.
+3.  **Start Docker containers:**
 
     ```bash
-    docker run --rm \
-        -u "$(id -u):$(id -g)" \
-        -v "$(pwd):/var/www/html" \
-        -w /var/www/html \
-        laravelsail/phpXX-composer:latest \
-        composer install --ignore-platform-reqs
+    docker-compose up -d
     ```
 
-    _(Replace `phpXX-composer` with the PHP version your project uses, e.g., `php83-composer` if you are on PHP 8.3)_
-
-    Alternatively, if you have Composer installed locally and prefer, you can run `composer install` first, then start Sail.
-
-4.  **Start Laravel Sail containers:**
+4.  **Install Composer dependencies:**
 
     ```bash
-    ./vendor/bin/sail up -d
+    docker-compose exec app composer install
     ```
 
 5.  **Generate Application Key:**
 
     ```bash
-    ./vendor/bin/sail artisan key:generate
+    docker-compose exec app php artisan key:generate
     ```
 
 6.  **Run Database Migrations:**
 
     ```bash
-    ./vendor/bin/sail artisan migrate
+    docker-compose exec app php artisan migrate
     ```
 
 7.  **Install NPM dependencies and build frontend assets:**
 
     ```bash
-    ./vendor/bin/sail npm install
-    ./vendor/bin/sail npm run build
+    docker-compose exec app npm install
+    docker-compose exec app npm run build
     ```
 
-    (Or `npm run dev` for development with hot reloading)
+    (Or `docker-compose exec app npm run dev` for development with hot reloading)
 
 8.  **Access the application:**
-    Open your browser and navigate to `http://localhost:PORT` (the port is defined as `APP_PORT` in your `.env` file, or by the `ports` section for `laravel.test` in `docker-compose.yml` - we set it to `8000` earlier).
+    Open your browser and navigate to `http://localhost:8000`
