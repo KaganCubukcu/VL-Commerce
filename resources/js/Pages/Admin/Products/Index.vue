@@ -1,7 +1,9 @@
 <template>
     <div>
         <h1>Products</h1>
-
+        <Link :href="route('admin.products.create')" class="btn btn-primary"
+            >Create Product</Link
+        >
         <table>
             <thead>
                 <tr>
@@ -30,12 +32,13 @@
 </template>
 
 <script setup>
-import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/vue3";
+
 const props = defineProps({ products: Object });
 
 function remove(id) {
     if (!confirm("Delete product?")) return;
-    Inertia.delete(route("admin.products.destroy", id), {
+    router.delete(route("admin.products.destroy", id), {
         preserveState: true,
     });
 }

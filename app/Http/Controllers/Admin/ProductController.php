@@ -7,6 +7,10 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Resources\ProductResource;
+use App\Http\Requests\StoreProductRequest;
+use App\Models\Category;
+use App\Models\Brand;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -26,15 +30,34 @@ class ProductController extends Controller
      */
     public function create()
     {
-        //
+        $categories = Category::where('is_active', true)->get();
+        $brands = Brand::where('is_active', true)->get();
+        
+        return Inertia::render('Admin/Products/Create', [
+            'categories' => $categories,
+            'brands' => $brands,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        //
+        $data = $request->validated();
+        
+        if (empty($data['slug'])) {
+            $data['slug'] = Str::slug($data['name']);
+        }
+        
+        if (empty($data['brand_id'])) {
+            $data['brand_id'] = null;
+        }
+        
+        Product::create($data);
+        
+        return redirect()->route('admin.products.index')
+            ->with('success', 'Product created successfully');
     }
 
     /**
