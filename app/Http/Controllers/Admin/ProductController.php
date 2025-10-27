@@ -7,7 +7,10 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Resources\ProductResource;
+use App\Http\Resources\CategoryResource;
+use App\Http\Resources\BrandResource;
 use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Brand;
 use Illuminate\Support\Str;
@@ -73,15 +76,34 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        //
+        $product->load(['category','brand']);
+        $categories = Category::where('is_active', true)->get();
+        $brands = Brand::where('is_active', true)->get();
+        
+        return Inertia::render('Admin/Products/Edit', [
+            'product' => new ProductResource($product),
+            'categories' => $categories,
+            'brands' => $brands,
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
-        //
+        $data = $request->validated();
+        
+        if (empty($data['slug'])) {
+            $data['slug'] = Str::slug($data['name']);
+        }
+        
+        if (empty($data['brand_id'])) {
+            $data['brand_id'] = null;
+        }
+        
+        $product->update($data);
+        return redirect()->route('admin.products.index')->with('success','Product updated.');
     }
 
     /**
@@ -89,6 +111,7 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        //
+        $product->delete();
+        return redirect()->route('admin.products.index')->with('success','Product deleted.');
     }
 }
