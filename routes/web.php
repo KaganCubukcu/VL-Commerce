@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Public\ProductController as PublicProductController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -27,3 +28,6 @@ Route::middleware([
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('products', ProductController::class);
 });
+
+Route::get('/products', [PublicProductController::class, 'index'])->name('products.index');
+Route::get('/products/{slug}', [PublicProductController::class, 'show'])->name('products.show');
